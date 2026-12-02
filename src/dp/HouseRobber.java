@@ -22,13 +22,21 @@ class Solution {
 class Solution {
     public int rob(int[] nums) {
         int n = nums.length;
-        int[] dp = new int[n + 3];
+
+        // dp[i] = maximum money that can be robbed starting from house i
+        // dp[i + 1] = skip the current house
+        // dp[i + 2] = rob the current house, so the next house must be skipped
+        int[] dp = new int[n + 2];
 
         for (int i = n - 1; i >= 0; i--) {
-            dp[i] = nums[i] + Math.max(dp[i + 2], dp[i + 3]);
+            int robCurrent = nums[i] + dp[i + 2];
+            int skipCurrent = dp[i + 1];
+
+            // Choose the better option: rob or skip the current house
+            dp[i] = Math.max(robCurrent, skipCurrent);
         }
 
-        return Math.max(dp[0], dp[1]);
+        return dp[0];
     }
 }
 

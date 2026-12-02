@@ -22,6 +22,8 @@ class Solution {
 
 // O(n)
 class Solution {
+    static final int MOD = 1_000_000_007;
+
     int low, high, zero, one;
     Map<Integer, Integer> memo;
 
@@ -30,23 +32,35 @@ class Solution {
         this.high = high;
         this.zero = zero;
         this.one = one;
+
         memo = new HashMap<>();
+
         return dfs(0);
     }
 
-    private int dfs(int n) {
-        if (n > high) {
+    // Returns the number of good strings that can be formed
+    // starting from a string of length 'length'.
+    private int dfs(int length) {
+        // Length exceeded the allowed maximum.
+        if (length > high) {
             return 0;
         }
-        if (memo.containsKey(n)) {
-            return memo.get(n);
+
+        if (memo.containsKey(length)) {
+            return memo.get(length);
         }
 
-        int res = n >= low ? 1 : 0;
-        res += dfs(n + zero) + dfs(n + one);
-        res %= 1000_000_007;
-        memo.put(n, res);
+        // The current string is good if its length is within [low, high].
+        int count = length >= low ? 1 : 0;
 
-        return res;
+        // Append 'zero' zeros or 'one' ones.
+        count += dfs(length + zero);
+        count += dfs(length + one);
+
+        count %= MOD;
+
+        memo.put(length, count);
+
+        return count;
     }
 }

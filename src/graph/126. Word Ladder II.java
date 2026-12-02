@@ -1,4 +1,105 @@
-// N * L * 26, N * L
+// O(26 NL^2)
+// N = number of words
+// L = length of each word
+
+class Solution {
+    Map<String, List<String>> parentMap;
+
+    public List<List<String>> findLadders(String beginWord, String endWord, List<String> wordList) {
+        parentMap = new HashMap<>();
+
+        Set<String> words = new HashSet<>(wordList);
+        if (!words.contains(endWord)) {
+            return new ArrayList<>();
+        }
+
+        populateParentMap(beginWord, endWord, words);
+
+        List<List<String>> res = new ArrayList<>();
+        List<String> list = new ArrayList<>();
+        list.add(endWord);
+
+        dfs(endWord, beginWord, res, list);
+
+        return res;
+    }
+
+    private void dfs(String curr, String beginWord, List<List<String>> res, List<String> list) {
+
+        if (curr.equals(beginWord)) {
+            List<String> temp = new ArrayList<>(list);
+            Collections.reverse(temp);
+            res.add(temp);
+            return;
+        }
+
+        for (String s : parentMap.getOrDefault(curr, new ArrayList<>())) {
+            list.add(s);
+            dfs(s, beginWord, res, list);
+            list.remove(list.size() - 1);
+        }
+    }
+
+    private void populateParentMap(String beginWord, String endWord, Set<String> wordList) {
+
+        Queue<String> queue = new LinkedList<>();
+        queue.add(beginWord);
+
+        Set<String> visited = new HashSet<>();
+        visited.add(beginWord);
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            Set<String> levelVisited = new HashSet<>();
+
+            for (int i = 0; i < size; i++) {
+
+                String curr = queue.remove();
+                char[] chars = curr.toCharArray();
+
+                for (int j = 0; j < chars.length; j++) {
+
+                    char original = chars[j];
+
+                    for (char c = 'a'; c <= 'z'; c++) {
+
+                        if (c == original) continue;
+
+                        chars[j] = c;
+                        String next = new String(chars);
+
+                        if (!wordList.contains(next) || visited.contains(next)) {
+                            continue;
+                        }
+
+                        parentMap.computeIfAbsent(next, k -> new ArrayList<>())
+                                .add(curr);
+
+                        if (levelVisited.add(next)) {
+                            queue.add(next);
+                        }
+                    }
+
+                    chars[j] = original;
+                }
+            }
+
+            // Mark all words discovered at this level as visited.
+            // Do this only after processing the entire level.
+            visited.addAll(levelVisited);
+
+            // All shortest paths have been found.
+            if (levelVisited.contains(endWord)) {
+                return;
+            }
+        }
+    }
+}
+
+
+// N * L^2 * 26, N * L
 // TLE..
 class Solution {
     public List<List<String>> findLadders(String beginWord, String endWord, List<String> wordList) {

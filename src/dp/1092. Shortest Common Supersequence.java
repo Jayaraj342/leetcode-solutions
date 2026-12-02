@@ -3,42 +3,43 @@ class Solution {
         int m = str1.length(), n = str2.length();
         int[][] dp = new int[m + 1][n + 1];
 
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (str1.charAt(i - 1) == str2.charAt(j - 1)) {
-                    dp[i][j] = 1 + dp[i - 1][j - 1];
+        // dp[i][j] = length of LCS of str1[i..] and str2[j..]
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = n - 1; j >= 0; j--) {
+                if (str1.charAt(i) == str2.charAt(j)) {
+                    dp[i][j] = 1 + dp[i + 1][j + 1];
                 } else {
-                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    dp[i][j] = Math.max(
+                            dp[i + 1][j],
+                            dp[i][j + 1]
+                    );
                 }
             }
         }
 
-        // Backtracking to get the LCS string - also add redundant chars too
-        StringBuilder lcs = new StringBuilder();
-        int i = m, j = n;
-        while (i > 0 && j > 0) {
-            if (str1.charAt(i - 1) == str2.charAt(j - 1)) {
-                lcs.append(str1.charAt(i - 1));
-                i--;
-                j--;
-            } else if (dp[i - 1][j] > dp[i][j - 1]) {
-                lcs.append(str1.charAt(i - 1));
-                i--;
+        // Reconstruct the shortest common supersequence.
+        StringBuilder res = new StringBuilder();
+        int i = 0, j = 0;
+
+        while (i < m && j < n) {
+            if (str1.charAt(i) == str2.charAt(j)) {
+                res.append(str1.charAt(i));
+                i++;
+                j++;
+            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+                // Include the character from str1.
+                res.append(str1.charAt(i++));
             } else {
-                lcs.append(str2.charAt(j - 1));
-                j--;
+                // Include the character from str2.
+                res.append(str2.charAt(j++));
             }
         }
-        while (i > 0) {
-            lcs.append(str1.charAt(i - 1));
-            i--;
-        }
-        while (j > 0) {
-            lcs.append(str2.charAt(j - 1));
-            j--;
-        }
 
-        return lcs.reverse().toString();
+        // Append remaining characters.
+        res.append(str1.substring(i));
+        res.append(str2.substring(j));
+
+        return res.toString();
     }
 }
 

@@ -1,3 +1,4 @@
+// n, n
 class Solution {
     Map<String, Long> memo;
 
@@ -21,6 +22,25 @@ class Solution {
     }
 }
 
+// Iterative -> n, n
+class Solution {
+    public long maxAlternatingSum(int[] nums) {
+        int n = nums.length;
+
+        // Add element at even & subtract when its odd
+        long[] dpEven = new long[n + 1];
+        long[] dpOdd = new long[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            dpEven[i] = Math.max(dpEven[i - 1], nums[i - 1] + dpOdd[i - 1]);
+            dpOdd[i] = Math.max(dpOdd[i - 1], -nums[i - 1] + dpEven[i - 1]);
+        }
+
+        return dpEven[n];
+    }
+}
+
+// n, 1
 class Solution {
     public long maxAlternatingSum(int[] nums) {
         long buy = 0, sell = 0;

@@ -1,23 +1,34 @@
 // 2 (m * n), m * n
 class Solution {
-    public List<List<Integer>> pacificAtlantic(int[][] heights) {
-        Set<List<Integer>> pacific = new HashSet<>();
-        Set<List<Integer>> atlantic = new HashSet<>();
+    private static final int[][] DIRS = {
+            {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+    };
 
-        int rows = heights.length, columns = heights[0].length;
-        for (int r = 0; r < rows; r++) {
-            dfs(r, 0, pacific, heights, heights[r][0]);
-            dfs(r, columns - 1, atlantic, heights, heights[r][columns - 1]);
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        int m = heights.length;
+        int n = heights[0].length;
+
+        boolean[][] pacific = new boolean[m][n];
+        boolean[][] atlantic = new boolean[m][n];
+
+        // Start DFS from cells touching each ocean.
+        for (int r = 0; r < m; r++) {
+            dfs(r, 0, pacific, heights);
+            dfs(r, n - 1, atlantic, heights);
         }
-        for (int c = 0; c < columns; c++) {
-            dfs(0, c, pacific, heights, heights[0][c]);
-            dfs(rows - 1, c, atlantic, heights, heights[rows - 1][c]);
+
+        for (int c = 0; c < n; c++) {
+            dfs(0, c, pacific, heights);
+            dfs(m - 1, c, atlantic, heights);
         }
 
         List<List<Integer>> res = new ArrayList<>();
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                if (pacific.contains(List.of(r, c)) && atlantic.contains(List.of(r, c))) {
+
+        // A cell can reach both oceans if it is reachable
+        // from both ocean boundaries in reverse flow.
+        for (int r = 0; r < m; r++) {
+            for (int c = 0; c < n; c++) {
+                if (pacific[r][c] && atlantic[r][c]) {
                     res.add(List.of(r, c));
                 }
             }
@@ -26,16 +37,27 @@ class Solution {
         return res;
     }
 
-    private void dfs(int r, int c, Set<List<Integer>> set, int[][] heights, int prev) {
-        boolean inbounds = r >= 0 && c >= 0 && r < heights.length && c < heights[0].length;
-        if (set.contains(List.of(r, c)) || !inbounds || heights[r][c] < prev) {
+    private void dfs(int r, int c, boolean[][] visited, int[][] heights) {
+        int m = heights.length;
+        int n = heights[0].length;
+
+        if (r < 0 || r >= m || c < 0 || c >= n || visited[r][c]) {
             return;
         }
-        set.add(List.of(r, c));
 
-        dfs(r + 1, c, set, heights, heights[r][c]);
-        dfs(r - 1, c, set, heights, heights[r][c]);
-        dfs(r, c + 1, set, heights, heights[r][c]);
-        dfs(r, c - 1, set, heights, heights[r][c]);
+        visited[r][c] = true;
+
+        for (int[] dir : DIRS) {
+            int nr = r + dir[0];
+            int nc = c + dir[1];
+
+            // Reverse the water flow:
+            // We can move from current -> neighbor only if
+            // neighbor is at least as high as current.
+            if (nr >= 0 && nr < m && nc >= 0 && nc < n
+                    && heights[nr][nc] >= heights[r][c]) {
+                dfs(nr, nc, visited, heights);
+            }
+        }
     }
 }

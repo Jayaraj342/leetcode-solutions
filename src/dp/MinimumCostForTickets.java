@@ -1,3 +1,4 @@
+// n^2, n
 class Solution {
     public int mincostTickets(int[] days, int[] costs) {
         int n = days.length;
@@ -58,23 +59,36 @@ class Solution {
     }
 
     private int dfs(int[] days, int[] costs, int index) {
-        if (memo.containsKey(index)) {
-            return memo.get(index);
-        }
+        // All travel days are covered
         if (index == days.length) {
             return 0;
         }
 
-        int minForCurrentIndex = Integer.MAX_VALUE;
-        for (int i = 0; i < costs.length; i++) {
-            int newIndex = index;
-            while (newIndex < days.length && days[newIndex] < days[index] + dayPasses[i]) {
-                newIndex++;
-            }
-            minForCurrentIndex = Math.min(minForCurrentIndex, costs[i] + dfs(days, costs, newIndex));
+        // Return already computed result
+        if (memo.containsKey(index)) {
+            return memo.get(index);
         }
 
-        memo.put(index, minForCurrentIndex);
-        return minForCurrentIndex;
+        int minCost = Integer.MAX_VALUE;
+
+        // Try buying 1-day, 7-day, or 30-day pass
+        for (int i = 0; i < dayPasses.length; i++) {
+            int nextIndex = index;
+
+            // Find the first day not covered by this pass
+            int coverageEnd = days[index] + dayPasses[i];
+
+            while (nextIndex < days.length && days[nextIndex] < coverageEnd) {
+                nextIndex++;
+            }
+
+            // Cost of current pass + minimum cost for remaining days
+            int totalCost = costs[i] + dfs(days, costs, nextIndex);
+
+            minCost = Math.min(minCost, totalCost);
+        }
+
+        memo.put(index, minCost);
+        return minCost;
     }
 }

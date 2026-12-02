@@ -60,6 +60,52 @@ class Solution {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // https://leetcode.com/problems/word-break-ii/
+// n^2 * n
+class Solution {
+    Map<Integer, List<String>> memo = new HashMap<>();
+    Set<String> wordSet;
+
+    public List<String> wordBreak(String s, List<String> wordDict) {
+        wordSet = new HashSet<>(wordDict);
+        return dfs(s, 0);
+    }
+
+    private List<String> dfs(String s, int idx) {
+        if (idx == s.length()) {
+            return List.of("");
+        }
+
+        if (memo.containsKey(idx)) {
+            return memo.get(idx);
+        }
+
+        List<String> result = new ArrayList<>();
+
+        // Try every possible next word
+        for (int end = idx + 1; end <= s.length(); end++) {
+            String word = s.substring(idx, end);
+
+            if (!wordSet.contains(word)) {
+                continue;
+            }
+
+            // Get all valid sentences for the remaining suffix
+            List<String> suffixes = dfs(s, end);
+
+            for (String suffix : suffixes) {
+                if (suffix.isEmpty()) {
+                    result.add(word);
+                } else {
+                    result.add(word + " " + suffix);
+                }
+            }
+        }
+
+        memo.put(idx, result);
+        return result;
+    }
+}
+
 // 2^n * n
 class Solution {
     List<String> res;

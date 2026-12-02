@@ -1,24 +1,35 @@
-// TC : O(m * n * k), SC : O(n + k)
+// TC : O(m * n * k), SC : O(n * k)
 class Solution {
     public int maxValueOfCoins(List<List<Integer>> piles, int k) {
-        int[] dp = new int[k + 1];
+        int n = piles.size();
 
-        for (List<Integer> pile : piles) {
-            int[] newDp = dp.clone();//===============================> IMP
-            int prefixSum = 0;
+        // dp[i][j] = maximum value using first i piles
+        //            and taking exactly j coins
+        int[][] dp = new int[n + 1][k + 1];
 
-            for (int i = 1; i <= Math.min(pile.size(), k); i++) {
-                prefixSum += pile.get(i - 1);
+        for (int i = 1; i <= n; i++) {
+            List<Integer> pile = piles.get(i - 1);
+            int m = pile.size();
 
-                for (int j = i; j <= k; j++) {
-                    newDp[j] = Math.max(newDp[j], dp[j - i] + prefixSum);// for i = 1, use 1 element from curr pile + (k - 1) elements from prev piles
+            // Take 0 coins from current pile
+            for (int j = 0; j <= k; j++) {
+                dp[i][j] = dp[i - 1][j];
+
+                int sum = 0;
+
+                // Take x coins from current pile
+                for (int x = 1; x <= Math.min(j, m); x++) {
+                    sum += pile.get(x - 1);
+
+                    dp[i][j] = Math.max(
+                            dp[i][j],
+                            sum + dp[i - 1][j - x]
+                    );
                 }
             }
-
-            dp = newDp;
         }
 
-        return dp[k];
+        return dp[n][k];
     }
 }
 

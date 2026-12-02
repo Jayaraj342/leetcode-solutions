@@ -1,4 +1,5 @@
 // TC : O(k^3) and not O(n^2 * k), SC : O(k^2)
+// cause low and hi are determined by k (as they can take only k diff values) => k^2 * k
 class Solution {
     Map<String, Integer> memo;
 

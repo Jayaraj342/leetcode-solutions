@@ -1,59 +1,85 @@
 // TC : (N * L * 2^L)
 class Solution {
-    Map<String, Integer> dp = new HashMap<>();
+    Map<String, Integer> memo;
 
     public int minStickers(String[] stickers, String target) {
-        List<HashMap<Character, Integer>> counts = new ArrayList<>();
+        int[][] counts = new int[stickers.length][26];
 
-        Set<Character> unique = new HashSet<>();
-        for (char c : target.toCharArray()) {
-            unique.add(c);
-        }
-        for (String sticker : stickers) {
-            HashMap<Character, Integer> count = new HashMap<>();
-            for (char c : sticker.toCharArray()) {
-                unique.remove(c);
-                count.put(c, count.getOrDefault(c, 0) + 1);
+        // Count characters in each sticker
+        for (int i = 0; i < stickers.length; i++) {
+            for (char c : stickers[i].toCharArray()) {
+                counts[i][c - 'a']++;
             }
-            counts.add(count);
-        }
-        if (!unique.isEmpty()) {
-            return -1;
         }
 
-        return dfs(counts, new StringBuilder(target));
+        // Check whether every target character is available
+        boolean[] available = new boolean[26];
+
+        for (int[] sticker : counts) {
+            for (int i = 0; i < 26; i++) {
+                if (sticker[i] > 0) {
+                    available[i] = true;
+                }
+            }
+        }
+
+        for (char c : target.toCharArray()) {
+            if (!available[c - 'a']) {
+                return -1;
+            }
+        }
+
+        memo = new HashMap<>();
+        return dfs(counts, target);
     }
 
-    private int dfs(List<HashMap<Character, Integer>> counts, StringBuilder target) {
-        if (target.length() == 0) {
+    private int dfs(int[][] counts, String target) {
+        if (target.isEmpty()) {
             return 0;
         }
-        if (dp.containsKey(target.toString())) {
-            return dp.get(target.toString());
+
+        if (memo.containsKey(target)) {
+            return memo.get(target);
         }
 
         int min = Integer.MAX_VALUE;
-        for (HashMap<Character, Integer> sticker : counts) {
-            StringBuilder newT = useCurrentSticker(target, sticker);
-            if (newT.length() != target.length()) {
-                min = Math.min(min, 1 + dfs(counts, newT));
+
+        for (int[] sticker : counts) {
+
+            // Optimization:
+            // If sticker doesn't contain the first character,
+            // it cannot reduce the target.
+            if (sticker[target.charAt(0) - 'a'] == 0) {
+                continue;
+            }
+
+            String remaining = useSticker(target, sticker);
+
+            int result = dfs(counts, remaining);
+
+            if (result != Integer.MAX_VALUE) {
+                min = Math.min(min, 1 + result);
             }
         }
-        dp.put(target.toString(), min);
+
+        memo.put(target, min);
         return min;
     }
 
-    private StringBuilder useCurrentSticker(StringBuilder target, Map<Character, Integer> sticker) {
-        Map<Character, Integer> copy = new HashMap<>(sticker);
-        StringBuilder newT = new StringBuilder();
-        for (Character c : target.toString().toCharArray()) {
-            if (copy.getOrDefault(c, 0) > 0) {
-                copy.put(c, copy.get(c) - 1);
+    private String useSticker(String target, int[] sticker) {
+        int[] available = sticker.clone();
+        StringBuilder remaining = new StringBuilder();
+
+        for (char c : target.toCharArray()) {
+            int idx = c - 'a';
+
+            if (available[idx] > 0) {
+                available[idx]--;
             } else {
-                newT.append(c);
+                remaining.append(c);
             }
         }
 
-        return newT;
+        return remaining.toString();
     }
 }

@@ -1,59 +1,69 @@
-// n, n
+// n.log(n), n
+// O(α(N)) - inverse Ackermann function (if union by rank/size is used)
 class Solution {
     public List<Integer> findAllPeople(int n, int[][] meetings, int firstPerson) {
-        int[] parent = new int[n + 1];
-        for (int i = 0; i <= n; i++) {
+        int[] parent = new int[n];
+        for (int i = 0; i < n; i++) {
             parent[i] = i;
         }
+
+        // Person 0 and firstPerson know the secret initially.
         parent[firstPerson] = 0;
 
-        int maxTime = 0;
-        for (int[] meet : meetings) {
-            maxTime = Math.max(maxTime, meet[2]);
-        }
+        // Process meetings in chronological order.
+        Arrays.sort(meetings, Comparator.comparingInt(a -> a[2]));// [u, v, time]
 
-        List<int[]>[] timeArray = new List[maxTime + 1];
-        for (int[] meet : meetings) {
-            if (timeArray[meet[2]] == null) {
-                timeArray[meet[2]] = new ArrayList<>();
+        int i = 0;
+
+        while (i < meetings.length) {
+            int time = meetings[i][2];
+            int j = i;
+
+            // Union everyone who meets at the same time.
+            while (j < meetings.length && meetings[j][2] == time) {
+                union(meetings[j][0], meetings[j][1], parent);
+                j++;
             }
-            timeArray[meet[2]].add(meet);
-        }
 
-        for (int i = 1; i < timeArray.length; i++) {
-            if (timeArray[i] != null) {
-                for (int j = 0; j < timeArray[i].size(); j++) {
-                    int u = timeArray[i].get(j)[0];
-                    int v = timeArray[i].get(j)[1];
-                    union(u, v, parent);
+            // Only people connected to person 0 should keep their connection.
+            // Everyone else must be reset because they cannot carry the
+            // secret to a future meeting.
+            for (int k = i; k < j; k++) {
+                int u = meetings[k][0];
+                int v = meetings[k][1];
+
+                if (find(u, parent) != 0) {
+                    parent[u] = u;
                 }
-                for (int j = 0; j < timeArray[i].size(); j++) {
-                    int u = timeArray[i].get(j)[0];
-                    int v = timeArray[i].get(j)[1];
-                    if (find(u, parent) != 0) {// reset parent - if someone is unioned before, should not be considered now
-                        parent[u] = u;
-                    }
-                    if (find(v, parent) != 0) {
-                        parent[v] = v;
-                    }
+
+                if (find(v, parent) != 0) {
+                    parent[v] = v;
                 }
             }
+
+            i = j;
         }
 
-        List<Integer> results = new ArrayList<>();
-        for (int i = 0; i < parent.length; i++) {
-            if (parent[i] == 0) {
-                results.add(i);
+        List<Integer> result = new ArrayList<>();
+
+        for (int person = 0; person < n; person++) {
+            if (find(person, parent) == 0) {
+                result.add(person);
             }
         }
 
-        return results;
+        return result;
     }
 
-    // union such that parent of every one sharing key is 0 (that's why comparison)
     private void union(int u, int v, int[] parent) {
         int uRoot = find(u, parent);
         int vRoot = find(v, parent);
+
+        if (uRoot == vRoot) {
+            return;
+        }
+
+        // Keep the smaller root as the parent.
         if (uRoot < vRoot) {
             parent[vRoot] = uRoot;
         } else {

@@ -29,7 +29,7 @@ class Solution {
             cnt[i] = net;
         }
 
-        SegmentTree segmentTree = new SegmentTree(2 * n + 2);
+        SegmentTree segmentTree = new SegmentTree(2 * n + 2);// (2n + 1) elements needs, so size (2n + 2)
         // no create required - just update nums while iterating
         segmentTree.update(0, n + 1, 0, 2 * n + 1);// It's like setting dp[0] = 1. Since for +1 we want count at 0 => 1
         for (int i = 0; i < n; i++) {
@@ -64,6 +64,7 @@ class Solution {
             }
         }
 
+        // Find count of nums between [i, j]
         public int query(int root, int i, int j, int lo, int hi) {
             if (j < lo || i > hi) return 0; // no overlap
             if (i <= lo && j >= hi) return tree[root]; // total overlap

@@ -1,33 +1,48 @@
 // m * n^2, m * n
 class Solution {
-    int m, n;
-    int[] dir;
-    Integer[][][] memo;
+    int[] dirs = {-1, 0, 1};
 
     public int cherryPickup(int[][] grid) {
-        m = grid.length;
-        n = grid[0].length;
-        dir = new int[]{1, 0, -1};
-        int[][] dp = new int[n][n];
-        for (int r = m - 1; r >= 0; r--) {
-            int[][] temp = new int[n][n];
-            int[] currRow = grid[r];
-            for (int c1 = 0; c1 < n - 1; c1++) {
-                for (int c2 = c1 + 1; c2 < n; c2++) {
-                    int max = 0;
-                    for (int i : dir) {
-                        for (int j : dir) {
-                            int dc1 = c1 + i, dc2 = c2 + j;
-                            max = Math.max(max, dc1 >= 0 && dc2 < n ? dp[dc1][dc2] : 0);
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        // dp[c1][c2] = max cherries collected from the next row
+        // when Robot1 is at c1 and Robot2 is at c2.
+        int[][] dp = new int[cols][cols];
+
+        // Process rows from bottom to top.
+        for (int row = rows - 1; row >= 0; row--) {
+            int[][] next = new int[cols][cols];
+
+            for (int c1 = 0; c1 < cols; c1++) {
+                for (int c2 = c1 + 1; c2 < cols; c2++) {
+
+                    int cherries = grid[row][c1] + grid[row][c2];
+
+                    for (int d1 : dirs) {
+                        for (int d2 : dirs) {
+                            int nc1 = c1 + d1;
+                            int nc2 = c2 + d2;
+
+                            // Both robots must stay inside the grid
+                            // and cannot occupy the same column.
+                            if (nc1 < 0 || nc2 >= cols || nc1 >= nc2) {
+                                continue;
+                            }
+
+                            next[c1][c2] = Math.max(
+                                    next[c1][c2],
+                                    cherries + dp[nc1][nc2]
+                            );
                         }
                     }
-                    temp[c1][c2] = currRow[c1] + currRow[c2] + max;
                 }
             }
-            dp = temp;
+
+            dp = next;
         }
 
-        return dp[0][n - 1];
+        return dp[0][cols - 1];
     }
 }
 

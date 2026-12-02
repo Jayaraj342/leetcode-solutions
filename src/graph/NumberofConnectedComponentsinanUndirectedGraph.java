@@ -1,5 +1,3 @@
-import java.util.*;
-
 // N + E, N + E
 public class ConnectedComponents {
 
@@ -50,8 +48,6 @@ public class ConnectedComponents {
         }
     }
 }
-
-import java.util.*;
 
 // α(N) => Ammortized time - inverse Ackermann function, N
 public class ConnectedComponentsUF {

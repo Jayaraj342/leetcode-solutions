@@ -1,3 +1,19 @@
+/*
+ * Let dp[i] represent the maximum sum of valid, non-overlapping subarrays that
+ * can be deleted from the prefix nums[0..i-1]. At each index i, there are two
+ * choices:
+ *
+ * 1. Skip nums[i - 1], keeping the best result so far:
+ *      dp[i] = dp[i - 1]
+ *
+ * 2. Delete a subarray ending at index i - 1. Choose an earlier split point
+ *    j < i such that prefix[j] % k == prefix[i] % k. The subarray sum is
+ *    prefix[i] - prefix[j], which can be combined with the best result before
+ *    j:
+ *      dp[j] + (prefix[i] - prefix[j])
+ * So, store (dp[j] - prefix[j]) at every index
+ */
+
 class Solution {
     public long minArraySum(int[] nums, int k) {
         int n = nums.length;
@@ -13,10 +29,10 @@ class Solution {
             prefix += nums[i - 1];
             int rem = (int) (prefix % k);
 
-            // O/ skip
+            // O -> skip
             dp[i] = dp[i - 1];
 
-            // 1/ remove a subarray ending at i-1
+            // 1 -> remove a subarray ending at i-1
             if (best.containsKey(rem)) {
                 long candidate = best.get(rem) + prefix;
                 dp[i] = Math.max(dp[i], candidate);

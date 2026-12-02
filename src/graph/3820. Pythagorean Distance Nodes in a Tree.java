@@ -1,3 +1,5 @@
+// V + E, V + E
+// BFS - Not dijkstra's
 class Solution {
     public int specialNodes(int n, int[][] edges, int x, int y, int z) {
         List<Integer>[] adj = new List[n];

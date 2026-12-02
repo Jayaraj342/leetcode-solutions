@@ -1,21 +1,36 @@
 // TC : O(n*k) - SC can be reduced
 class Solution {
+    static final int MOD = 1_000_000_007;
+
     public int kInversePairs(int n, int k) {
-        int MOD = 1000_000_007;
-        int[][] dp = new int[n + 1][k + 1];
-        dp[0][0] = 1;
-        for (int i = 1; i <= n; i++) {
+        int[] prev = new int[k + 1];
+        int[] curr = new int[k + 1];
+
+        // One permutation of [1] with 0 inverse pairs.
+        prev[0] = 1;
+
+        for (int num = 2; num <= n; num++) {
             int window = 0;
-            for (int j = 0; j <= k; j++) {
-                if (j >= i) {
-                    window = (window - dp[i - 1][j - i] + MOD) % MOD;
+
+            for (int pairs = 0; pairs <= k; pairs++) {
+                // Add dp[num - 1][pairs]
+                window = (window + prev[pairs]) % MOD;
+
+                // Remove the element that is now outside
+                // the window of size 'num'.
+                if (pairs >= num) {
+                    window = (window - prev[pairs - num] + MOD) % MOD;
                 }
-                window = (window + dp[i - 1][j]) % MOD;
-                dp[i][j] = window;
+
+                curr[pairs] = window;
             }
+
+            int[] temp = prev;
+            prev = curr;
+            curr = temp;
         }
 
-        return dp[n][k];
+        return prev[k];
     }
 }
 
